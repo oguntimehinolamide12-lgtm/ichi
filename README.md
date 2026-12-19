@@ -28,6 +28,31 @@ hits = brain.recall("harnessd port")
 python3 -m pytest tests -q
 ```
 
+## MCP server (for AI agents)
+
+Any MCP-capable agent (Claude Code, Codex, OpenCode, Cursor, …) can use Ichi directly over stdio:
+
+```sh
+ichi-mcp --state-dir ./data        # or: ICHI_STATE_DIR=./data ichi-mcp
+```
+
+Tools: `ichi_remember`, `ichi_recall`, `ichi_link`, `ichi_list`, `ichi_get`, `ichi_pin`, `ichi_forget`, `ichi_stats`.
+
+Generic MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "ichi": {
+      "command": "ichi-mcp",
+      "args": ["--state-dir", "/path/to/ichi-state"]
+    }
+  }
+}
+```
+
+See [MANUAL.md](MANUAL.md) for per-client setup (Claude Code, Codex, OpenCode), the full tools reference, and custody/safety notes.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
