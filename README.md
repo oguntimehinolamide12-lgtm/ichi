@@ -2,14 +2,15 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Ichi** is the durable brain memory store from Kyoudai — an Obsidian-style graph memory for AI agents: facts, preferences, task outcomes and notes as entries, with directed links between them.
+Ichi is a small graph memory store for AI agents, extracted from [Kyoudai](https://github.com/oguntimehinolamide12-lgtm/kyoudai). It stores facts, preferences, task outcomes and notes as entries, and links them with weighted, directed relations.
 
-- Graph layer over plain entries: `remember()` facts/notes, `link()` them with weighted relations, `recall()` by token/overlap search, `pin()` / `forget()`
-- Atomic writes (tempfile + `os.replace`) — a crash never leaves a half-written brain
-- Secrets redacted on write: secret-shaped substrings never enter the store
-- Optional encryption at rest: with a vault passphrase (env `KYOUDAI_VAULT_PASSPHRASE` or desktop keyring) the whole payload is encrypted into the bundled `SecretsVault`; without one it reports plaintext custody honestly — and an encrypted store without a passphrase reads as *locked*, never silently resets
+- `remember()`, `link()`, `recall()`, `pin()`, `forget()`, `list()`, `get()`, `stats()`
+- Recall searches by token overlap
+- Writes are atomic (temp file + `os.replace`), so a crash cannot leave a half-written store
+- Secret-shaped text is redacted before it enters the store
+- Optional encryption at rest: set `KYOUDAI_VAULT_PASSPHRASE` (or use the desktop keyring) and the payload is encrypted with the bundled vault. Without a passphrase the store is plaintext. An encrypted store opened without a passphrase is reported as locked, not reset.
 
-Stdlib only, Python ≥3.11. Extracted from Kyoudai (the harness that pairs it with a hash-chained ledger and governed self-update); usable standalone.
+Python 3.11+, standard library only.
 
 ## Quickstart
 
@@ -28,9 +29,9 @@ hits = brain.recall("harnessd port")
 python3 -m pytest tests -q
 ```
 
-## MCP server (for AI agents)
+## MCP server
 
-Any MCP-capable agent (Claude Code, Codex, OpenCode, Cursor, …) can use Ichi directly over stdio:
+`ichi-mcp` exposes the store to any MCP-capable agent over stdio:
 
 ```sh
 ichi-mcp --state-dir ./data        # or: ICHI_STATE_DIR=./data ichi-mcp
@@ -38,7 +39,7 @@ ichi-mcp --state-dir ./data        # or: ICHI_STATE_DIR=./data ichi-mcp
 
 Tools: `ichi_remember`, `ichi_recall`, `ichi_link`, `ichi_list`, `ichi_get`, `ichi_pin`, `ichi_forget`, `ichi_stats`.
 
-Generic MCP client config:
+Example client config:
 
 ```json
 {
@@ -51,8 +52,12 @@ Generic MCP client config:
 }
 ```
 
-See [MANUAL.md](MANUAL.md) for per-client setup (Claude Code, Codex, OpenCode), the full tools reference, and custody/safety notes.
+Per-client setup (Claude Code, Codex, OpenCode), the full tool reference and safety notes are in [MANUAL.md](MANUAL.md).
+
+## How this was built
+
+I build with AI coding agents. A model drafts code and commit messages; I review the result, fix what is broken, run the tests, and decide what ships. The public history is squashed because the repo was extracted from Kyoudai after it was working.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
